@@ -8,7 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Du lịch">
-<title>Du lịch Việt–Trung</title>
+<title>Du lịch</title>
 <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -120,7 +120,7 @@ body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
 </style>
 </head>
 <body>
-<header><h1 id="title">Du lịch Việt–Trung</h1><span id="net">…</span></header>
+<header><h1 id="title">Du lịch</h1><span id="net">…</span></header>
 <main>
 
 <!-- ============ MẪU CÂU ============ -->
@@ -666,7 +666,7 @@ function inviteLink(){const m=syncMode();if(!m)return "";let u=S.syncUrl;
   if(m==="rw"&&S.syncToken){const x=new URL(u);x.searchParams.set("token",S.syncToken);u=x.toString()}
   return location.origin+location.pathname+"#sync="+encodeURIComponent(u)}
 $("#shareSync").onclick=async()=>{const l=inviteLink();if(!l){toast("Lưu link đồng bộ trước");return}
-  try{if(navigator.share)await navigator.share({title:"Du lịch Việt–Trung",text:"Mở link này để vào app và đồng bộ chung:",url:l});
+  try{if(navigator.share)await navigator.share({title:"Du lịch",text:"Mở link này để vào app và đồng bộ chung:",url:l});
     else{await navigator.clipboard.writeText(l);toast("Đã copy link mời")}}catch(e){}};
 function setupDialog(pre=""){
   const sp=splitLink(pre);
@@ -703,7 +703,7 @@ function askDest(){setTimeout(()=>{form(`<b>Chuyến đi này ở đâu?</b>
     v=>{if(!v)return;S.dest=v.dest==="vn"?"vn":"cn";save();applyDest();renderTrip()},"","Xong");
   const c=$("#dlgForm [value=cancel]");if(c)c.remove()},300)}
 $("#destSel").onchange=e=>{S.dest=e.target.value;save();applyDest();renderTrip()};
-function renderTitle(){$("#title").textContent=(S.syncUrl&&S.sheetTitle)||"Du lịch Việt–Trung"}
+function renderTitle(){$("#title").textContent=(S.syncUrl&&S.sheetTitle)||"Du lịch"}
 /* ================= INIT ================= */
 applyDest();renderTitle();updNet();renderCats();renderTrip();renderExWho();renderEx();renderRate();renderAddr();renderSet();renderCaps();
 {const h=location.hash.match(/^#sync=(.+)$/);
