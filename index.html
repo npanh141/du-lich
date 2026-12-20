@@ -538,11 +538,13 @@ const splitNames=s=>String(s||"").split(/[,;\n]+/).map(x=>x.trim()).filter(Boole
 function people(){const o=[];const add=x=>{x=String(x||"").trim();if(x&&!isSelf(x)&&!o.includes(x))o.push(x)};
   /* chỉ lấy từ Google Sheet: ô chọn của cột "Người sử dụng dịch vụ"; Sheet chưa có ô chọn thì lấy tên đã có trong cột đó */
   ddFor(/su dung/).forEach(add);
-  if(!o.length)S.expenses.filter(e=>e.src==="sheet").forEach(e=>splitNames(e.users).forEach(add));
+  /* thêm tên đã có trong các khoản (phòng khi ô chọn trong Sheet thiếu tên) */
+  live(S.expenses).forEach(e=>splitNames(e.users).forEach(add));
   return o}
 function payerOpts(){const o=[];const add=x=>{x=String(x||"").trim();if(x&&!o.includes(x))o.push(x)};
   ddFor(/thanh toan/).forEach(add);
-  if(!o.length)S.expenses.filter(e=>e.src==="sheet").forEach(e=>add(e.who));
+  /* ai dùng dịch vụ cũng có thể là người trả; cộng thêm người trả đã có trong các khoản */
+  people().forEach(add);live(S.expenses).forEach(e=>add(e.who));
   return o}
 const toVnd=e=>e.vnd>0?e.vnd:e.cur==="CNY"?e.amt*(S.sheetRate||S.rate):e.amt;
 const cnyRate=()=>S.sheetRate||S.rate;

@@ -1,4 +1,4 @@
-const C="vtz-v49";const A=["./","index.html","manifest.json","icon.svg"];
+const C="vtz-v50";const A=["./","index.html","manifest.json","icon.svg"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A.map(u=>new Request(u,{credentials:"include"})))));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 // Mở ngay từ cache, cập nhật ngầm khi có mạng.
