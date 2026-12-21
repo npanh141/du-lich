@@ -95,7 +95,7 @@ label{font-size:13px;color:var(--mute);display:block;margin:6px 0 3px}
 .xc .who span{color:var(--ink)}
 .xc .xnote{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-style:italic}
 .xc .sub b{color:inherit;font-weight:400}
-.xc .st{font-size:12px;border-radius:99px;padding:1px 8px;border:1px solid var(--line);color:var(--mute);margin-left:6px;vertical-align:2px}
+.xc .st{display:inline-block;white-space:nowrap;font-size:12px;font-weight:400;border-radius:99px;padding:1px 8px;border:1px solid var(--line);color:var(--mute);margin-top:6px}
 .xc .st.ok{color:var(--ok);border-color:currentColor}
 .xc .del{background:none;border:0;color:var(--mute);font-size:13px;padding:2px 0 0 6px;align-self:flex-start;text-decoration:underline}
 .mapc{padding:0;overflow:hidden}
@@ -668,10 +668,10 @@ function renderEx(){
   $("#exList").innerHTML=[...ex].reverse().map(e=>{
     const wait=S.pending.ChiPhi?.[e.id]?' <span class="badge">chờ gửi</span>':"",st=e.status?`<span class="st ${isDone(e.status)?"ok":""}">${esc(e.status)}</span>`:"";
     const us=splitNames(e.users),u=us.length?us:ppl,self=!e.who||isSelf(e.who),each=u.length?toVnd(e)/u.length:0;
-    return `<div class="xc"><div class="grow"><span class="nm">${esc(e.desc||"(không tên)")}</span>${st}${wait}
+    return `<div class="xc"><div class="grow"><span class="nm">${esc(e.desc||"(không tên)")}</span>${wait}
       <div class="sub who">Trả: <span>${self?"Mỗi người tự trả":esc(e.who)}</span><br>Dùng: <span>${esc(u.join(", "))}</span></div>
       ${e.note?`<div class="sub xnote">${esc(e.note)}</div>`:""}</div>
-      <div class="amt">${e.cur==="VND"?vnd(e.amt):"¥"+esc(e.amt)}${u.length>1?`<small>${vnd(Math.round(each))}/người</small>`:""}</div>
+      <div class="amt">${e.cur==="VND"?vnd(e.amt):"¥"+esc(e.amt)}${u.length>1?`<small>${vnd(Math.round(each))}/người</small>`:""}${st}</div>
       <button class="del" data-dx="${esc(e.id)}">Sửa</button></div>`}).join("");
   $$("[data-dx]").forEach(b=>b.onclick=()=>editEx(S.expenses.find(x=>x.id===b.dataset.dx)));
 }
