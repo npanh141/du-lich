@@ -539,7 +539,7 @@ function renderTrip(){
      <div class="box"><div class="grow"><b class="act">${esc(it.act||it.loc)}</b>${wait}
       <div>${it.cat?`<span class="chip">${esc(it.cat)}</span>`:""}${s0!=null&&e0!=null&&e0>s0?`<span class="chip lt">⏱ ${durTxt(e0-s0)}</span>`:""}</div>
       ${it.loc&&it.act?`<div class="mute" style="margin-top:3px">📍 ${esc(it.loc)}</div>`:""}${it.note?`<div class="mute">${esc(it.note)}</div>`:""}
-      ${it.loc?`<div class="links cn-only"><a href="#" data-big="${esc(it.loc)}|${esc(it.act)}">⛶ Cho tài xế</a></div>`:""}</div>
+      ${it.loc?`<div class="links cn-only"><a href="#" data-big="${esc(it.loc)}">⛶ Cho tài xế</a></div>`:""}</div>
       <button class="ghost" data-ed="${esc(it.id)}">✎</button></div></div>`};
   let h="";timed.forEach((it,i)=>{h+=ev(it,i);const nx=timed[i+1];if(!nx)return;
     const e0=mins(it.end),s1=mins(nx.start);if(e0!=null&&s1!=null&&s1-e0>=15)h+=`<div class="gap"><div></div><div class="rail"></div><span>☁ Trống ${durTxt(s1-e0)}</span></div>`;
