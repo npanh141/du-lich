@@ -189,7 +189,7 @@ body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
       <span>⇄</span>
       <input id="cvVnd" class="money" type="text" inputmode="decimal" autocomplete="off" placeholder="₫ VND">
     </div>
-    <div class="row" style="margin-top:6px"><span class="mute grow" id="rateTxt"></span><button class="ghost" id="rateSync">⟳ cập nhật</button></div>
+    <div class="row" style="margin-top:6px"><span class="mute grow" id="rateTxt"></span><button class="ghost" id="rateSync">⟳ lấy từ Sheet</button></div>
   </div>
   <div class="card cn-only">
     <b>Thẻ chỉ đường cho tài xế</b>
@@ -435,7 +435,7 @@ async function sync(silent=true){
     else d=await readSheet();
     for(const t in TBL)if(Array.isArray(d[t])){const k=TBL[t],pend=S.pending[t]||{},srv=d[t].map(r=>norm(t,r)),ids=new Set(srv.map(x=>x.id));
       S[k]=[...srv.map(r=>pend[r.id]&&pend[r.id].updatedAt>r.updatedAt?{...pend[r.id]}:r),...S[k].filter(e=>!ids.has(e.id)&&pend[e.id])]}
-    if(+d.sheetRate>0)S.sheetRate=+d.sheetRate;
+    if(+d.sheetRate>0)S.sheetRate=+d.sheetRate;renderRate();
     if(d.title){S.sheetTitle=String(d.title);renderTitle()}
     for(const t in sent)for(const id in sent[t])if(S.pending[t]?.[id]?.updatedAt===sent[t][id].updatedAt)delete S.pending[t][id];
     if(Array.isArray(d.dropdowns))S.dropdowns=d.dropdowns;
@@ -604,8 +604,8 @@ function payerOpts(){const o=[];const add=x=>{x=String(x||"").trim();if(x&&!o.in
   ddFor(/thanh toan/).forEach(add);
   if(!o.length)S.expenses.filter(e=>e.src==="sheet").forEach(e=>add(e.who));
   return o}
-const toVnd=e=>e.vnd>0?e.vnd:e.cur==="CNY"?e.amt*(S.sheetRate||S.rate):e.amt;
-const cnyRate=()=>S.sheetRate||S.rate;
+const toVnd=e=>e.vnd>0?e.vnd:e.cur==="CNY"?e.amt*cnyRate():e.amt;
+const cnyRate=()=>S.sheetRate||3650;
 const yen=v=>"¥"+v.toLocaleString("vi-VN",{maximumFractionDigits:1});
 const vnd=v=>fmt(v)+" ₫";
 let exWho="",exUsers=[];
@@ -680,12 +680,12 @@ $("#exAdd").onclick=()=>{const amt=numOf($("#exAmt").value);if(!(amt>0)){toast("
   toast(syncMode()==="rw"?"Đã ghi, đang gửi lên Sheet":syncMode()==="ro"?"Đã ghi trên máy này (link chỉ đọc, không gửi lên Sheet)":"Đã ghi")};
 
 /* ================= CONVERTER / RATE ================= */
-function renderRate(){$("#rateTxt").textContent="1 ¥ = "+fmt(S.rate)+" ₫"+(S.rateAt?" · "+new Date(S.rateAt).toLocaleDateString("vi-VN"):" · tỷ giá mặc định")}
-$("#cvCny").oninput=e=>{const v=numOf(e.target.value);$("#cvVnd").value=v>0?fmtMoney(Math.round(v*S.rate)):""};
-$("#cvVnd").oninput=e=>{const v=numOf(e.target.value);$("#cvCny").value=v>0?fmtMoney(Math.round(v/S.rate*100)/100):""};
-async function syncRate(silent){if(!online())return;try{const r=await fetch("https://open.er-api.com/v6/latest/CNY");const d=await r.json();
-  if(d.rates?.VND){S.rate=Math.round(d.rates.VND);S.rateAt=Date.now();save();renderRate();renderEx();if(!silent)toast("Đã cập nhật tỷ giá")}}catch(e){if(!silent)toast("Không cập nhật được")}}
-$("#rateSync").onclick=()=>syncRate(false);
+function renderRate(){$("#rateTxt").textContent="1 ¥ = "+fmt(cnyRate())+" ₫"+(S.sheetRate?" · tỷ giá trong Sheet (Chi phí)":" · tạm tính, chưa có Tỷ giá CNY trong Sheet");
+  ["#cvCny","#cvVnd"].forEach(k=>{const i=$(k);if(i&&i.value)i.dispatchEvent(new Event("input"))})}
+$("#cvCny").oninput=e=>{const v=numOf(e.target.value);$("#cvVnd").value=v>0?fmtMoney(Math.round(v*cnyRate())):""};
+$("#cvVnd").oninput=e=>{const v=numOf(e.target.value);$("#cvCny").value=v>0?fmtMoney(Math.round(v/cnyRate()*100)/100):""};
+/* Tỷ giá chỉ lấy từ Sheet (cột Tỷ giá CNY, tab Chi phí), không tự cập nhật trên mạng */
+$("#rateSync").onclick=()=>S.syncUrl?sync(false):toast("Chưa có link đồng bộ Sheet");
 
 /* ================= ADDRESSES ================= */
 function renderAddr(){$("#addrList").innerHTML=S.addrs.map((a,i)=>`<div class="phrase" data-big="${esc(a.zh)}|${esc(a.name)}"><div class="grow"><b>${esc(a.name)}</b><div class="zh">${esc(a.zh)}</div></div><button class="ghost" data-ad="${i}">✎</button></div>`).join("")||'<div class="mute">Chưa có địa chỉ.</div>';
@@ -769,7 +769,7 @@ applyDest();renderTitle();updNet();renderCats();renderTrip();renderExWho();rende
 {const h=location.hash.match(/^#sync=(.+)$/);
   if(h){history.replaceState(null,"",location.pathname+location.search);setupDialog(decodeURIComponent(h[1]))}
   else if(!S.setupDone)setupDialog()}
-if(online()){sync(true);if(!isVN()&&(!S.rateAt||Date.now()-S.rateAt>864e5))syncRate(true)}
+if(online()){sync(true)}
 if("serviceWorker" in navigator&&isSecureContext&&location.protocol==="https:"){const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
   /* Có bản mới thì tự tải lại một lần để không bị kẹt bản cũ */
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadSW&&!reloaded){reloaded=true;location.reload()}});
