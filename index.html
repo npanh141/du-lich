@@ -199,10 +199,8 @@ body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
   </div>
   <div class="card" id="syncCard">
     <b>Đồng bộ (Google Sheet)</b>
-    <label>Link đồng bộ</label>
     <input id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
     <div class="row" style="margin-top:10px"><button class="primary grow" id="saveSync">Lưu và đồng bộ</button><button id="shareSync" title="Copy link mời người khác">🔗 Mời</button></div>
-    <div class="mute" id="syncInfo" style="margin-top:6px"></div>
     <div class="mute hide" id="ddInfo"></div>
     <div class="row" style="margin-top:10px"><span class="grow">Điểm đến</span><select id="destSel" style="width:auto"><option value="cn">Trung Quốc</option><option value="vn">Việt Nam</option></select></div>
   </div>
@@ -717,7 +715,7 @@ function setupDialog(pre=""){
   $("#dlgForm [value=cancel]").textContent="Dùng offline";
   const d=$("#dlg"),prev=d.onclose;d.onclose=()=>{if(d.returnValue!=="ok"){S.setupDone=true;save()}prev()};
 }
-function renderSyncInfo(){const m=syncMode();$("#syncInfo").textContent=m?((m==="rw"?"Đọc + ghi":"Chỉ đọc: chi phí bạn ghi chỉ nằm trên máy này")+" · lần cuối: "+(S.lastSync?new Date(S.lastSync).toLocaleString("vi-VN"):"chưa")+(m==="rw"?" · chờ gửi: "+pendingCount():"")+(syncErr?" · lỗi: "+syncErr:"")):"Chưa bật."}
+function renderSyncInfo(){const m=syncMode();if(!$("#syncInfo"))return;$("#syncInfo").textContent=m?((m==="rw"?"Đọc + ghi":"Chỉ đọc: chi phí bạn ghi chỉ nằm trên máy này")+" · lần cuối: "+(S.lastSync?new Date(S.lastSync).toLocaleString("vi-VN"):"chưa")+(m==="rw"?" · chờ gửi: "+pendingCount():"")+(syncErr?" · lỗi: "+syncErr:"")):"Chưa bật."}
 
 /* ================= MIGRATE ================= */
 if(!S.syncUrl&&S.sheetUrl){S.syncUrl=S.sheetUrl;S.setupDone=true}
