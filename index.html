@@ -713,7 +713,10 @@ applyDest();renderTitle();updNet();renderCats();renderTrip();renderExWho();rende
   if(h){history.replaceState(null,"",location.pathname+location.search);setupDialog(decodeURIComponent(h[1]))}
   else if(!S.setupDone)setupDialog()}
 if(online()){sync(true);if(!isVN()&&(!S.rateAt||Date.now()-S.rateAt>864e5))syncRate(true)}
-if("serviceWorker" in navigator&&isSecureContext&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+if("serviceWorker" in navigator&&isSecureContext&&location.protocol==="https:"){const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
+  /* Có bản mới thì tự tải lại một lần để không bị kẹt bản cũ */
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadSW&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{})}
 </script>
 </body>
 </html>
