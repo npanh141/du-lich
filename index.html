@@ -171,7 +171,7 @@ body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
     <input id="exDesc" placeholder="VD: Ăn bánh mì, Đổ xăng thứ 2, Vé Dinh 3">
     <label>Người sử dụng dịch vụ</label>
     <div class="scroll-x" id="exUsers"></div>
-    <label>Người/bên thanh toán</label>
+    <label>Người thanh toán</label>
     <div class="scroll-x" id="exWho"></div>
     <label>Ghi chú</label>
     <input id="exNote" placeholder="Tuỳ chọn">
@@ -608,7 +608,7 @@ function editEx(e){if(!e)return;const ppl=people(),po=payerOpts();let us=splitNa
    <div class="cn-only"><label>Tiền</label><select name="cur" style="width:90px"><option ${e.cur==="CNY"?"selected":""}>CNY</option><option ${e.cur!=="CNY"?"selected":""}>VND</option></select></div></div>
    <label>Chi tiêu</label><input name="desc" value="${esc(e.desc||"")}">
    <label>Người sử dụng dịch vụ</label><div class="row" id="eeU" style="flex-wrap:wrap;gap:6px">${pplAll.map(x=>`<button type="button" class="pill ${us.includes(x)?"on":""}" data-u="${esc(x)}">${esc(x)}</button>`).join("")}</div>
-   <label>Người/bên thanh toán</label><div class="row" id="eeW" style="flex-wrap:wrap;gap:6px">${poAll.map(x=>`<button type="button" class="pill ${x===who?"on":""}" data-w="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+   <label>Người thanh toán</label><div class="row" id="eeW" style="flex-wrap:wrap;gap:6px">${poAll.map(x=>`<button type="button" class="pill ${x===who?"on":""}" data-w="${esc(x)}">${esc(x)}</button>`).join("")}</div>
    <label>Ghi chú</label><input name="note" value="${esc(e.note||"")}">`,
    v=>{claimRow(e,["date","desc","amt"]);
      if(v===null){e.deleted=1}
