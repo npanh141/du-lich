@@ -304,6 +304,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fold=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
 const fmt=n=>Math.round(n).toLocaleString("vi-VN");
+/* Bảng dưới Tổng chi và dòng ai trả ai: viết tắt nghìn thành K (780.000 ₫ → 780K) */
+const vk=v=>(Math.round(v/100)/10).toLocaleString("vi-VN",{maximumFractionDigits:1})+"K";
 /* Ô số tiền: hiện dấu chấm ngăn cách hàng nghìn ngay khi gõ (35.000), dấu phẩy là phần thập phân */
 const numOf=x=>{const t=String(x??"").replace(/\s/g,"").replace(/\./g,"").replace(",",".");return t?parseFloat(t):NaN};
 function fmtMoney(x){if(x===""||x==null)return "";let t=typeof x==="number"?String(x).replace(".",","):String(x);
@@ -653,11 +655,11 @@ function renderEx(){
     else{z(e.who);paid[e.who]+=v;if(!isDone(e.status)){bal[e.who]+=v;u.forEach(x=>bal[x]-=sh)}}}
   const names=Object.keys(used);
   const deb=names.map(x=>({x,b:bal[x]})).filter(v=>v.b<-500).sort((a,b)=>a.b-b.b),cre=names.map(x=>({x,b:bal[x]})).filter(v=>v.b>500).sort((a,b)=>b.b-a.b),tx=[];
-  for(const d of deb)for(const c of cre){const m=Math.min(-d.b,c.b);if(m>500){tx.push(`<div class="pay">${esc(d.x)} <span class="arr">→</span> ${esc(c.x)}<span class="amt">${vnd(m)}</span></div>`);d.b+=m;c.b-=m}}
+  for(const d of deb)for(const c of cre){const m=Math.min(-d.b,c.b);if(m>500){tx.push(`<div class="pay">${esc(d.x)} <span class="arr">→</span> ${esc(c.x)}<span class="amt">${vk(m)}</span></div>`);d.b+=m;c.b-=m}}
   $("#perHead").innerHTML=tx.join("");
-  const sgn=v=>Math.abs(v)<500?'<span class="mute">0</span>':v>0?`<span style="color:var(--ok)">+${vnd(v)}</span>`:`<span style="color:#c0392b">−${vnd(-v)}</span>`;
+  const sgn=v=>Math.abs(v)<500?'<span class="mute">0</span>':v>0?`<span style="color:var(--ok)">+${vk(v)}</span>`:`<span style="color:#c0392b">−${vk(-v)}</span>`;
   $("#byCat").innerHTML=names.length?`<table class="ptab"><thead><tr><th></th><th>Dùng</th><th>Đã trả</th><th>Chênh lệch</th></tr></thead><tbody>`
-    +names.map(x=>`<tr><td><b>${esc(x)}</b></td><td>${vnd(used[x])}</td><td>${vnd(paid[x])}</td><td>${sgn(paid[x]-used[x])}</td></tr>`).join("")
+    +names.map(x=>`<tr><td><b>${esc(x)}</b></td><td>${vk(used[x])}</td><td>${vk(paid[x])}</td><td>${sgn(paid[x]-used[x])}</td></tr>`).join("")
     +`</tbody></table>`:'<div class="mute">Chưa có chi phí.</div>';
   let lastDay="";
   $("#exList").innerHTML=[...ex].reverse().map(e=>{
