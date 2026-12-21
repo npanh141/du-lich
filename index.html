@@ -153,11 +153,14 @@ body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
 
 <!-- ============ CHI PHÍ ============ -->
 <section class="tab" id="t-tien">
-  <div class="card">
-    <div class="mute">Tổng chi</div>
-    <div class="sum" id="sumVnd">0 ₫</div>
-    <div class="mute cn-only" id="sumCny">≈ ¥0</div>
-    <div id="perHead" style="margin-top:8px"></div>
+  <div class="card cn-only">
+    <b>Đổi tiền</b>
+    <div class="row" style="margin-top:8px">
+      <input id="cvCny" class="money" type="text" inputmode="decimal" autocomplete="off" placeholder="¥ CNY">
+      <span>⇄</span>
+      <input id="cvVnd" class="money" type="text" inputmode="decimal" autocomplete="off" placeholder="₫ VND">
+    </div>
+    <div class="row" style="margin-top:6px"><span class="mute grow" id="rateTxt"></span><button class="ghost" id="rateSync">⟳ lấy từ Sheet</button></div>
   </div>
   <div class="card">
     <div class="row">
@@ -174,13 +177,12 @@ body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
     <input id="exNote" placeholder="Tuỳ chọn">
     <button class="primary" id="exAdd" style="width:100%;margin-top:10px">Ghi chi phí</button>
   </div>
-  <div class="card cn-only">
-    <b>Đổi tiền</b>
-    <div class="row" style="margin-top:8px">
-      <input id="cvCny" class="money" type="text" inputmode="decimal" autocomplete="off" placeholder="¥ CNY">
-      <span>⇄</span>
-      <input id="cvVnd" class="money" type="text" inputmode="decimal" autocomplete="off" placeholder="₫ VND">
-    </div>
+  <div class="card">
+    <div class="mute">Tổng chi</div>
+    <div class="sum" id="sumVnd">0 ₫</div>
+    <div class="mute cn-only" id="sumCny">≈ ¥0</div>
+    <div id="perHead" style="margin-top:8px"></div>
+  </div>
   <div class="card"><b>Mỗi người</b><div id="byCat" style="margin-top:8px"></div></div>
   <div class="card">
     <div class="row"><b class="grow">Các khoản</b></div>
@@ -189,8 +191,6 @@ body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
 </section>
 <!-- ============ TIỆN ÍCH ============ -->
 <section class="tab" id="t-them">
-    <div class="row" style="margin-top:6px"><span class="mute grow" id="rateTxt"></span><button class="ghost" id="rateSync">⟳ lấy từ Sheet</button></div>
-  </div>
   <div class="card cn-only">
     <b>Khẩn cấp ở Trung Quốc</b>
     <div class="phrase" data-big="110|报警 Cảnh sát"><span class="grow">🚓 Cảnh sát</span><b>110</b></div>
