@@ -161,7 +161,7 @@ body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
   </div>
   <div class="card">
     <div class="row">
-      <div class="amtw grow"><input id="exAmt" type="number" inputmode="decimal" placeholder="Tổng chi phí"><button type="button" class="z3">'000'</button></div>
+      <div class="amtw grow"><input id="exAmt" class="money" type="text" inputmode="decimal" autocomplete="off" placeholder="Tổng chi phí"><button type="button" class="z3">'000'</button></div>
       <select id="exCur" class="cn-only" style="width:90px"><option>CNY</option><option>VND</option></select>
     </div>
     <label>Chi tiêu</label>
@@ -185,9 +185,9 @@ body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
   <div class="card cn-only">
     <b>Đổi tiền</b>
     <div class="row" style="margin-top:8px">
-      <input id="cvCny" type="number" inputmode="decimal" placeholder="¥ CNY">
+      <input id="cvCny" class="money" type="text" inputmode="decimal" autocomplete="off" placeholder="¥ CNY">
       <span>⇄</span>
-      <input id="cvVnd" type="number" inputmode="decimal" placeholder="₫ VND">
+      <input id="cvVnd" class="money" type="text" inputmode="decimal" autocomplete="off" placeholder="₫ VND">
     </div>
     <div class="row" style="margin-top:6px"><span class="mute grow" id="rateTxt"></span><button class="ghost" id="rateSync">⟳ cập nhật</button></div>
   </div>
@@ -315,9 +315,17 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fold=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
 const fmt=n=>Math.round(n).toLocaleString("vi-VN");
-/* Nút "000": thêm 3 số 0 vào cuối số tiền (nhân 1000) */
-document.addEventListener("click",ev=>{const b=ev.target.closest(".z3");if(!b)return;ev.preventDefault();const i=b.parentElement.querySelector("input[type=number]");if(!i)return;
-  const v=parseFloat(i.value);i.value=v>0?String(+(v*1000).toFixed(4)):"";i.dispatchEvent(new Event("input",{bubbles:true}));i.focus()});
+/* Ô số tiền: hiện dấu chấm ngăn cách hàng nghìn ngay khi gõ (35.000), dấu phẩy là phần thập phân */
+const numOf=x=>{const t=String(x??"").replace(/\s/g,"").replace(/\./g,"").replace(",",".");return t?parseFloat(t):NaN};
+function fmtMoney(x){if(x===""||x==null)return "";let t=typeof x==="number"?String(x).replace(".",","):String(x);
+  t=t.replace(/[^\d,]/g,"");const k=t.indexOf(",");let ip=k<0?t:t.slice(0,k),dp=k<0?"":","+t.slice(k+1).replace(/,/g,"").slice(0,4);
+  ip=ip.replace(/^0+(?=\d)/,"");return ip.replace(/\B(?=(\d{3})+(?!\d))/g,".")+dp}
+document.addEventListener("input",ev=>{const i=ev.target;if(!i.classList||!i.classList.contains("money"))return;
+  const pos=i.selectionStart??i.value.length,digs=i.value.slice(0,pos).replace(/[^\d,]/g,"").length,nv=fmtMoney(i.value);if(nv===i.value)return;
+  i.value=nv;let n=0,c=0;while(c<nv.length&&n<digs){if(/[\d,]/.test(nv[c]))n++;c++}try{i.setSelectionRange(c,c)}catch(_){}},true);
+/* Nút '000': thêm 3 số 0 vào cuối số tiền (nhân 1000) */
+document.addEventListener("click",ev=>{const b=ev.target.closest(".z3");if(!b)return;ev.preventDefault();const i=b.parentElement.querySelector("input.money");if(!i)return;
+  const v=numOf(i.value);i.value=v>0?fmtMoney(+(v*1000).toFixed(4)):"";i.dispatchEvent(new Event("input",{bubbles:true}));i.focus()});
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),1800)}
 const online=()=>navigator.onLine;
 function updNet(){const pc=pendingCount();$("#net").textContent=(online()?"● Online":"○ Offline")+(syncMode()==="rw"?(pc?" · ☁ chờ "+pc:syncErr?" · ☁ lỗi":" · ☁ ✓"):syncMode()==="ro"?(syncErr?" · 👁 lỗi":" · 👁 chỉ đọc"):"");$("#net").title=syncErr||"";if($("#syncInfo"))renderSyncInfo();$("#net").style.background=online()?"rgba(255,255,255,.45)":"rgba(0,0,0,.15)"}
@@ -605,7 +613,7 @@ let exWho="",exUsers=[];
 function editEx(e){if(!e)return;const ppl=people(),po=payerOpts();let us=splitNames(e.users),who=e.who||"";
   ppl.forEach(()=>{});const extra=[...us].filter(x=>!ppl.includes(x)),pplAll=ppl.concat(extra),poAll=po.includes(who)||!who?po:po.concat([who]);
   form(`<b>Sửa khoản chi</b>
-   <div class="row"><div class="grow"><label>Số tiền</label><div class="amtw"><input name="amt" type="number" inputmode="decimal" step="any" required value="${esc(e.amt)}"><button type="button" class="z3">'000'</button></div></div>
+   <div class="row"><div class="grow"><label>Số tiền</label><div class="amtw"><input name="amt" class="money" type="text" inputmode="decimal" autocomplete="off" required value="${esc(fmtMoney(e.amt))}"><button type="button" class="z3">'000'</button></div></div>
    <div class="cn-only"><label>Tiền</label><select name="cur" style="width:90px"><option ${e.cur==="CNY"?"selected":""}>CNY</option><option ${e.cur!=="CNY"?"selected":""}>VND</option></select></div></div>
    <label>Chi tiêu</label><input name="desc" value="${esc(e.desc||"")}">
    <label>Người sử dụng dịch vụ</label><div class="row" id="eeU" style="flex-wrap:wrap;gap:6px">${pplAll.map(x=>`<button type="button" class="pill ${us.includes(x)?"on":""}" data-u="${esc(x)}">${esc(x)}</button>`).join("")}</div>
@@ -613,7 +621,7 @@ function editEx(e){if(!e)return;const ppl=people(),po=payerOpts();let us=splitNa
    <label>Ghi chú</label><input name="note" value="${esc(e.note||"")}">`,
    v=>{claimRow(e,["date","desc","amt"]);
      if(v===null){e.deleted=1}
-     else{const amt=parseFloat(v.amt);if(!(amt>0)){toast("Nhập số tiền");return}
+     else{const amt=numOf(v.amt);if(!(amt>0)){toast("Nhập số tiền");return}
        const cur=isVN()?"VND":(v.cur||e.cur||"VND");if(amt!==e.amt||cur!==e.cur)e.vnd=0;
        Object.assign(e,{amt,cur,desc:v.desc.trim(),users:us.join(", "),who,note:v.note.trim()})}
      touch("ChiPhi",e);renderEx()},'<button value="del" formnovalidate>Xoá</button>');
@@ -662,7 +670,7 @@ function renderEx(){
       <button class="del" data-dx="${esc(e.id)}">Sửa</button></div>`}).join("");
   $$("[data-dx]").forEach(b=>b.onclick=()=>editEx(S.expenses.find(x=>x.id===b.dataset.dx)));
 }
-$("#exAdd").onclick=()=>{const amt=parseFloat($("#exAmt").value);if(!(amt>0)){toast("Nhập số tiền");return}
+$("#exAdd").onclick=()=>{const amt=numOf($("#exAmt").value);if(!(amt>0)){toast("Nhập số tiền");return}
   const desc=$("#exDesc").value.trim();if(!desc){toast("Nhập chi tiêu");return}
   if(!exWho){toast("Chọn người/bên thanh toán");return}
   if(!exUsers||!exUsers.length){toast("Chọn người sử dụng dịch vụ");return}
@@ -673,8 +681,8 @@ $("#exAdd").onclick=()=>{const amt=parseFloat($("#exAmt").value);if(!(amt>0)){to
 
 /* ================= CONVERTER / RATE ================= */
 function renderRate(){$("#rateTxt").textContent="1 ¥ = "+fmt(S.rate)+" ₫"+(S.rateAt?" · "+new Date(S.rateAt).toLocaleDateString("vi-VN"):" · tỷ giá mặc định")}
-$("#cvCny").oninput=e=>$("#cvVnd").value=e.target.value?Math.round(e.target.value*S.rate):"";
-$("#cvVnd").oninput=e=>$("#cvCny").value=e.target.value?(e.target.value/S.rate).toFixed(2):"";
+$("#cvCny").oninput=e=>{const v=numOf(e.target.value);$("#cvVnd").value=v>0?fmtMoney(Math.round(v*S.rate)):""};
+$("#cvVnd").oninput=e=>{const v=numOf(e.target.value);$("#cvCny").value=v>0?fmtMoney(Math.round(v/S.rate*100)/100):""};
 async function syncRate(silent){if(!online())return;try{const r=await fetch("https://open.er-api.com/v6/latest/CNY");const d=await r.json();
   if(d.rates?.VND){S.rate=Math.round(d.rates.VND);S.rateAt=Date.now();save();renderRate();renderEx();if(!silent)toast("Đã cập nhật tỷ giá")}}catch(e){if(!silent)toast("Không cập nhật được")}}
 $("#rateSync").onclick=()=>syncRate(false);
