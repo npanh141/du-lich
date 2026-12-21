@@ -133,7 +133,7 @@ dialog{border:0;border-radius:var(--radius);padding:16px;width:min(92vw,460px);b
 dialog::backdrop{background:rgba(0,0,0,.4)}
 .hide{display:none!important}
 body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
-.ptab{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.ptab th,.ptab td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}.ptab th:first-child,.ptab td:first-child{text-align:left}.ptab th{font-size:13px;color:var(--mute);font-weight:500}.ptab tfoot td{font-weight:600;border-bottom:0}
+.ptab{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.ptab th,.ptab td{padding:9px 5px;white-space:nowrap;text-align:center}.ptab th:last-child,.ptab td:last-child{padding-right:0}.ptab tbody tr+tr td,.ptab tfoot td{border-top:1px solid var(--line)}.ptab th:first-child,.ptab td:first-child{text-align:left;padding-left:0}.ptab th{font-size:13px;color:var(--mute);font-weight:500;padding-top:2px;padding-bottom:4px}.ptab td b{font-weight:700}.ptab tfoot td{font-weight:600}
 </style>
 </head>
 <body>
@@ -189,7 +189,7 @@ body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
     <div class="tot-top"><small>Tổng chi</small><div class="sum" id="sumVnd">0 ₫</div><span class="cny cn-only" id="sumCny">≈ ¥0</span></div>
     <div id="perHead"></div>
   </div>
-  <div class="card"><b>Mỗi người</b><div id="byCat" style="margin-top:8px"></div></div>
+  <div class="card"><div id="byCat"></div></div>
   <div class="card">
     <div class="row"><b class="grow">Các khoản</b></div>
     <div id="exList"></div>
@@ -656,7 +656,7 @@ function renderEx(){
   for(const d of deb)for(const c of cre){const m=Math.min(-d.b,c.b);if(m>500){tx.push(`<div class="pay">${esc(d.x)} <span class="arr">→</span> ${esc(c.x)}<span class="amt">${vnd(m)}</span></div>`);d.b+=m;c.b-=m}}
   $("#perHead").innerHTML=tx.join("");
   const sgn=v=>Math.abs(v)<500?'<span class="mute">0</span>':v>0?`<span style="color:var(--ok)">+${vnd(v)}</span>`:`<span style="color:#c0392b">−${vnd(-v)}</span>`;
-  $("#byCat").innerHTML=names.length?`<table class="ptab"><thead><tr><th>Người</th><th>Dùng</th><th>Đã trả</th><th>Chênh lệch</th></tr></thead><tbody>`
+  $("#byCat").innerHTML=names.length?`<table class="ptab"><thead><tr><th></th><th>Dùng</th><th>Đã trả</th><th>Chênh lệch</th></tr></thead><tbody>`
     +names.map(x=>`<tr><td><b>${esc(x)}</b></td><td>${vnd(used[x])}</td><td>${vnd(paid[x])}</td><td>${sgn(paid[x]-used[x])}</td></tr>`).join("")
     +`</tbody></table>`:'<div class="mute">Chưa có chi phí.</div>';
   let lastDay="";
