@@ -644,7 +644,7 @@ function renderEx(){
   const names=Object.keys(used);
   const deb=names.map(x=>({x,b:bal[x]})).filter(v=>v.b<-500).sort((a,b)=>a.b-b.b),cre=names.map(x=>({x,b:bal[x]})).filter(v=>v.b>500).sort((a,b)=>b.b-a.b),tx=[];
   for(const d of deb)for(const c of cre){const m=Math.min(-d.b,c.b);if(m>500){tx.push(`${esc(d.x)} trả ${esc(c.x)} <b>${vnd(m)}</b>`);d.b+=m;c.b-=m}}
-  $("#perHead").innerHTML=tx.length?"👉 "+tx.join("<br>👉 "):(ex.length?'<span class="mute">Không ai nợ ai ✓</span>':"");
+  $("#perHead").innerHTML=tx.length?tx.join("<br>"):(ex.length?'<span class="mute">Không ai nợ ai ✓</span>':"");
   const sgn=v=>Math.abs(v)<500?'<span class="mute">0</span>':v>0?`<span style="color:var(--ok)">+${vnd(v)}</span>`:`<span style="color:#c0392b">−${vnd(-v)}</span>`;
   $("#byCat").innerHTML=names.length?`<table class="ptab"><thead><tr><th>Người</th><th>Dùng</th><th>Đã trả</th><th>Chênh lệch</th></tr></thead><tbody>`
     +names.map(x=>`<tr><td><b>${esc(x)}</b></td><td>${vnd(used[x])}</td><td>${vnd(paid[x])}</td><td>${sgn(paid[x]-used[x])}</td></tr>`).join("")
