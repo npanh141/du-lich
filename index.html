@@ -85,12 +85,15 @@ label{font-size:13px;color:var(--mute);display:block;margin:6px 0 3px}
 .gap span{font-size:12px;color:var(--mute);padding-left:8px}
 .tl.nt .ev{grid-template-columns:1fr}.tl.nt .t{display:none}
 /* Các khoản chi */
-.xc{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.xc{display:flex;gap:10px;padding:16px 0;border-top:1px solid var(--line)}
 .xc:first-child{border-top:0}
 .xc .nm{font-size:16px;font-weight:600;color:var(--red)}
 .xc .amt{font-size:16px;font-weight:700;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 .xc .amt small{display:block;font-size:12px;font-weight:400;color:var(--mute);margin-top:2px}
 .xc .sub{font-size:14px;color:var(--mute);margin-top:3px}
+.xc .who{line-height:1.6;margin-top:6px}
+.xc .who span{color:var(--ink)}
+.xc .xnote{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-style:italic}
 .xc .sub b{color:inherit;font-weight:400}
 .xc .st{font-size:12px;border-radius:99px;padding:1px 8px;border:1px solid var(--line);color:var(--mute);margin-left:6px;vertical-align:2px}
 .xc .st.ok{color:var(--ok);border-color:currentColor}
@@ -666,8 +669,8 @@ function renderEx(){
     const wait=S.pending.ChiPhi?.[e.id]?' <span class="badge">chờ gửi</span>':"",st=e.status?`<span class="st ${isDone(e.status)?"ok":""}">${esc(e.status)}</span>`:"";
     const us=splitNames(e.users),u=us.length?us:ppl,self=!e.who||isSelf(e.who),each=u.length?toVnd(e)/u.length:0;
     return `<div class="xc"><div class="grow"><span class="nm">${esc(e.desc||"(không tên)")}</span>${st}${wait}
-      <div class="sub">${self?"Mỗi người tự trả":`<b>${esc(e.who)}</b> trả`} · ${esc(u.join(", "))} dùng</div>
-      ${e.note?`<div class="sub">${esc(e.note)}</div>`:""}</div>
+      <div class="sub who">Trả: <span>${self?"Mỗi người tự trả":esc(e.who)}</span><br>Dùng: <span>${esc(u.join(", "))}</span></div>
+      ${e.note?`<div class="sub xnote">${esc(e.note)}</div>`:""}</div>
       <div class="amt">${e.cur==="VND"?vnd(e.amt):"¥"+esc(e.amt)}${u.length>1?`<small>${vnd(Math.round(each))}/người</small>`:""}</div>
       <button class="del" data-dx="${esc(e.id)}">Sửa</button></div>`}).join("");
   $$("[data-dx]").forEach(b=>b.onclick=()=>editEx(S.expenses.find(x=>x.id===b.dataset.dx)));
