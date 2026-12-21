@@ -636,7 +636,7 @@ function renderEx(){
   const ex=live(S.expenses).sort((a,b)=>(a.at||0)-(b.at||0)),ppl=people();
   const tot=ex.reduce((s,e)=>s+toVnd(e),0);
   $("#sumVnd").textContent=vnd(tot);
-  $("#sumCny").textContent="≈ "+yen(tot/cnyRate())+"  (1¥ = "+fmt(cnyRate())+"₫"+(S.sheetRate?", tỷ giá trong Sheet":"")+")";
+  $("#sumCny").textContent="≈ "+yen(tot/cnyRate());
   /* dùng = phần mỗi người phải chịu; trả = tiền đã bỏ ra; nợ tính trên các khoản chưa giải quyết */
   const used={},paid={},bal={};const z=x=>{used[x]??=0;paid[x]??=0;bal[x]??=0};ppl.forEach(z);
   for(const e of ex){const v=toVnd(e),us=splitNames(e.users);const u=us.length?us:ppl;const sh=v/u.length;
