@@ -457,22 +457,24 @@ function placeQ(it){let q=(it.loc||it.act||"").trim();const city=String(S.sheetT
   if(q&&isVN()&&city&&city.length<=30&&!fold(q).includes(fold(city)))q+=", "+city;return q}
 /* Thành phố Trung Quốc thường đi: tên tiếng Trung + toạ độ trung tâm, để mở bản đồ Amap vừa khung thành phố */
 const CN_CITY=[["thuong hai|shanghai|上海","上海",121.4737,31.2304],["bac kinh|beijing|北京","北京",116.4074,39.9042],["quang chau|guangzhou|广州","广州",113.2644,23.1291],["tham quyen|shenzhen|深圳","深圳",114.0579,22.5431],["hang chau|hangzhou|杭州","杭州",120.1551,30.2741],["to chau|suzhou|苏州","苏州",120.5853,31.2989],["nam kinh|nanjing|南京","南京",118.7969,32.0603],["thanh do|chengdu|成都","成都",104.0665,30.5723],["trung khanh|chongqing|重庆","重庆",106.5516,29.563],["tay an|xian|xi'an|西安","西安",108.9398,34.3416],["con minh|kunming|昆明","昆明",102.8329,24.8801],["le giang|lijiang|丽江","丽江",100.2271,26.8721],["dai ly|dali|大理","大理",100.2676,25.6065],["nam ninh|nanning|南宁","南宁",108.3669,22.817],["que lam|guilin|桂林","桂林",110.2902,25.2736],["duong soc|yangshuo|阳朔","阳朔",110.4967,24.7781],["truong gia gioi|zhangjiajie|张家界","张家界",110.4792,29.1171],["phuong hoang|fenghuang|凤凰","凤凰",109.5993,27.9482],["ha mon|xiamen|厦门","厦门",118.0894,24.4798],["vu han|wuhan|武汉","武汉",114.3054,30.5931],["thanh dao|qingdao|青岛","青岛",120.3826,36.0671],["cap nhi tan|harbin|哈尔滨","哈尔滨",126.535,45.8038],["truong sa|changsha|长沙","长沙",112.9388,28.2282],["dong hung|dongxing|东兴","东兴",107.9717,21.5475],["ha khau|hekou|河口","河口",103.9397,22.5293],["hong kong|huong cang|香港","香港",114.1694,22.3193],["ma cao|macau|macao|澳门","澳门",113.5439,22.1987],["tam a|sanya|三亚","三亚",109.5119,18.2528],["lhasa|lap tat|拉萨","拉萨",91.1409,29.6456],["cuu trai cau|jiuzhaigou|九寨沟","九寨沟",103.9186,33.2601]];
-function cnCity(){const t=" "+fold(String(S.sheetTitle||""))+" ";for(const c of CN_CITY)if(c[0].split("|").some(n=>/[一-鿿]/.test(n)?t.includes(n):new RegExp("[^a-z]"+n+"[^a-z]").test(t)))return c;return null}
+function cnCity(x){const t=" "+fold(String(x??S.sheetTitle??""))+" ";for(const c of CN_CITY)if(c[0].split("|").some(n=>/[一-鿿]/.test(n)?t.includes(n):new RegExp("[^a-z]"+n+"[^a-z]").test(t)))return c;return null}
 const amapView=c=>"https://www.amap.com/ssr/embed/view?lng="+c[2]+"&lat="+c[3]+"&zoom=12&platform=pc&src=dulich";
 const amapFind=(q,c)=>"https://www.amap.com/ssr/embed/search?keyword="+encodeURIComponent(q)+(c?"&city="+encodeURIComponent(c[1])+"&lng="+c[2]+"&lat="+c[3]:"&lng=116.4074&lat=39.9042")+"&zoom=15&platform=pc&src=dulich";
 function mapCard(list){const st=list.filter(i=>i.loc?.trim()||(i.act?.trim()&&!/ranh|nghi/.test(fold(i.cat||""))));if(!st.length)return "";
-  const qs=st.map(placeQ).slice(0,11),vn=isVN(),e=encodeURIComponent,cc=vn?null:cnCity();
+  const qs=st.map(placeQ).slice(0,11),vn=isVN(),e=encodeURIComponent;
+  /* TQ: thành phố của điểm đến đầu tiên (tìm tên thành phố trong vị trí/hoạt động/ghi chú), không có thì xét các điểm sau, rồi tới tên Sheet */
+  const txt=it=>[it.loc,it.act,it.note].join(" "),cc=vn?null:(st.map(it=>cnCity(txt(it))).find(Boolean)||cnCity());
   /* Bấm số thì bản đồ trong app chuyển tới đúng điểm đó (VN: Google Maps, TQ: Amap) */
   const chips=st.slice(0,11).map((it,i)=>{const cs=catStyle(it.cat,it.act),col=cs?cs.col:PAL[list.indexOf(it)%PAL.length];
-    return `<a href="#" data-mq="${esc(qs[i])}"><b style="background:${col}">${i+1}</b>${esc(it.act||it.loc)}</a>`}).join("");
+    return `<a href="#" data-mq="${esc(qs[i])}" data-ctx="${esc(txt(it))}"><b style="background:${col}">${i+1}</b>${esc(it.act||it.loc)}</a>`}).join("");
   let src;
-  if(vn){/* mở sẵn vừa khung thành phố (lấy từ tên Sheet, VD "Đà Lạt") */
-    const city=String(S.sheetTitle||"").replace(/\b\d{4}\b/g,"").trim();
-    src=`https://maps.google.com/maps?q=${e(city&&city.length<=30?city+", Việt Nam":qs[0])}&z=13&output=embed`}
+  if(vn){
+    /* mở sẵn ở thành phố của điểm đến đầu tiên */
+    src=`https://maps.google.com/maps?q=${e(qs[0])}&z=12&output=embed`}
   else src=cc?amapView(cc):amapFind(qs[0],null);
   return `<div class="card mapc"><div class="mh"><b>Bản đồ</b></div><iframe id="mapFrame" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="${esc(src)}"></iframe><div class="stops">${chips}</div></div>`}
 function bindMap(){$$("[data-mq]").forEach(a=>a.onclick=ev=>{ev.preventDefault();const f=$("#mapFrame");if(!f)return;
-  f.src=isVN()?"https://maps.google.com/maps?q="+encodeURIComponent(a.dataset.mq)+"&z=16&output=embed":amapFind(a.dataset.mq,cnCity());
+  f.src=isVN()?"https://maps.google.com/maps?q="+encodeURIComponent(a.dataset.mq)+"&z=16&output=embed":amapFind(a.dataset.mq,cnCity(a.dataset.mq)||cnCity(a.dataset.ctx)||cnCity());
   $$("[data-mq]").forEach(x=>x.classList.toggle("on",x===a));f.scrollIntoView({block:"nearest",behavior:"smooth"})})}
 const DOW=["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
 function renderTrip(){
