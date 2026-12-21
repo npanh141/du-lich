@@ -102,6 +102,7 @@ label{font-size:13px;color:var(--mute);display:block;margin:6px 0 3px}
 .stops a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 9px 3px 4px}
 .stops a b{width:18px;height:18px;border-radius:50%;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
 .stops .ar{color:var(--mute)}
+.stops a.on{background:var(--yel);border-color:#e8c537;font-weight:600}
 .notime{margin:10px 0 4px 2px;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.3px}
 @media (prefers-color-scheme:dark){.dayhd{color:#1b2a10}.ev .chip.lt{background:transparent}}
 
@@ -455,19 +456,19 @@ const durTxt=d=>d>=60?(Math.floor(d/60)+" giờ"+(d%60?" "+d%60+"p":"")):d+" ph�
 function placeQ(it){let q=(it.loc||it.act||"").trim();const city=String(S.sheetTitle||"").replace(/\b\d{4}\b/g,"").trim();
   if(q&&isVN()&&city&&city.length<=30&&!fold(q).includes(fold(city)))q+=", "+city;return q}
 function mapCard(list){const st=list.filter(i=>i.loc?.trim()||(i.act?.trim()&&!/ranh|nghi/.test(fold(i.cat||""))));if(!st.length)return "";
-  const qs=st.map(placeQ).slice(0,11),vn=isVN();
+  const qs=st.map(placeQ).slice(0,11),vn=isVN(),e=encodeURIComponent;
+  /* VN: bấm số thì bản đồ trong app chuyển tới đúng điểm đó; TQ: mở điểm đó trong Amap */
   const chips=st.slice(0,11).map((it,i)=>{const cs=catStyle(it.cat,it.act),col=cs?cs.col:PAL[list.indexOf(it)%PAL.length];
-    return `${i?'<span class="ar">→</span>':""}<a href="${amap(qs[i])}" target="_blank" rel="noopener"><b style="background:${col}">${i+1}</b>${esc(it.act||it.loc)}</a>`}).join("");
-  let frame="",btn="";
-  if(vn){const e=encodeURIComponent;
-    /* Bản đồ tĩnh, thu phóng được, mở sẵn vừa khung thành phố (lấy từ tên Sheet, VD "Đà Lạt") */
+    const inner=`<b style="background:${col}">${i+1}</b>${esc(it.act||it.loc)}`;
+    return vn?`<a href="#" data-mq="${esc(qs[i])}">${inner}</a>`:`<a href="${amap(qs[i])}" target="_blank" rel="noopener">${inner}</a>`}).join("");
+  let frame="";
+  if(vn){/* mở sẵn vừa khung thành phố (lấy từ tên Sheet, VD "Đà Lạt") */
     const city=String(S.sheetTitle||"").replace(/\b\d{4}\b/g,"").trim();
-    const src="https://maps.google.com/maps?q="+e(city&&city.length<=30?city+", Việt Nam":qs[0])+"&z=13&output=embed";
-    frame=`<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${src}"></iframe>`;
-    const dir=qs.length>1?"https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+e(qs[0])+"&destination="+e(qs[qs.length-1])+(qs.length>2?"&waypoints="+e(qs.slice(1,-1).join("|")):""):"https://www.google.com/maps/search/?api=1&query="+e(qs[0]);
-    btn=`<a class="btn primary" style="margin-left:auto;font-size:13px;padding:6px 12px;text-decoration:none" href="${dir}" target="_blank" rel="noopener">Mở chỉ đường</a>`}
-  else btn=`<span class="mute" style="margin-left:auto;font-size:12px">Bấm từng điểm để mở Amap</span>`;
-  return `<div class="card mapc"><div class="mh"><b>Bản đồ đường đi</b>${btn}</div>${frame}<div class="stops">${chips}</div></div>`}
+    frame=`<iframe id="mapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${e(city&&city.length<=30?city+", Việt Nam":qs[0])}&z=13&output=embed"></iframe>`}
+  return `<div class="card mapc"><div class="mh"><b>Bản đồ</b>${vn?"":'<span class="mute" style="margin-left:auto;font-size:12px">Bấm từng điểm để mở Amap</span>'}</div>${frame}<div class="stops">${chips}</div></div>`}
+function bindMap(){$$("[data-mq]").forEach(a=>a.onclick=ev=>{ev.preventDefault();const f=$("#mapFrame");if(!f)return;
+  f.src="https://maps.google.com/maps?q="+encodeURIComponent(a.dataset.mq)+"&z=16&output=embed";
+  $$("[data-mq]").forEach(x=>x.classList.toggle("on",x===a));f.scrollIntoView({block:"nearest",behavior:"smooth"})})}
 const DOW=["Chủ nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
 function renderTrip(){
   const its=live(S.items),keys=[...new Set(its.map(keyOf))].sort((a,b)=>!a?1:!b?-1:a.localeCompare(b));
@@ -495,7 +496,7 @@ function renderTrip(){
     const e0=mins(it.end),s1=mins(nx.start);if(e0!=null&&s1!=null&&s1-e0>=15)h+=`<div class="gap"><div></div><div class="rail"></div><span>☁ Trống ${durTxt(s1-e0)}</span></div>`;
     else h+=`<div class="gap" style="height:10px"><div></div><div class="rail"></div><span></span></div>`});
   const u=untimed.map((it,i)=>ev(it,timed.length+i)).join("");
-  $("#dayHd").innerHTML=hd;$("#days").innerHTML=`<div class="card day"><div class="tl">${h}</div>${u?(timed.length?`<div class="notime">Chưa có giờ</div>`:"")+`<div class="tl${timed.length?"":" nt"}">${u}</div>`:""}</div>`;$("#dayMap").innerHTML=mapCard(timed.concat(untimed));
+  $("#dayHd").innerHTML=hd;$("#days").innerHTML=`<div class="card day"><div class="tl">${h}</div>${u?(timed.length?`<div class="notime">Chưa có giờ</div>`:"")+`<div class="tl${timed.length?"":" nt"}">${u}</div>`:""}</div>`;$("#dayMap").innerHTML=mapCard(timed.concat(untimed));bindMap();
   $$("[data-ed]").forEach(b=>b.onclick=()=>editItem(S.items.find(i=>i.id===b.dataset.ed)));
 }
 /* Dòng nhập tay trong Sheet (mã "s<số dòng>"): khi sửa/xoá trong app thì gắn mã mới, kèm nội dung cũ để Sheet kiểm tra đúng dòng */
