@@ -480,7 +480,7 @@ function gcj(lat,lng){if(lng<72||lng>138||lat<0.8||lat>56)return [lat,lng];const
 let LFp=null;function loadLF(){return LFp||(LFp=new Promise((ok,no)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="lf/leaflet.css";document.head.appendChild(l);
   const s=document.createElement("script");s.src="lf/leaflet.js";s.onload=()=>ok(window.L);s.onerror=()=>{LFp=null;no()};document.head.appendChild(s)}))}
 let MAP=null,mapSeq=0,mapStops=[];
-function mapCard(list){const st=list.filter(i=>i.loc?.trim()||(i.act?.trim()&&!/ranh|nghi/.test(fold(i.cat||""))));if(!st.length)return "";
+function mapCard(list){const st=list.filter(i=>i.loc?.trim());if(!st.length)return "";
   const chips=st.slice(0,15).map((it,i)=>{const cs=catStyle(it.cat,it.act),col=cs?cs.col:PAL[list.indexOf(it)%PAL.length];
     return `<a href="#" data-i="${i}"><b style="background:${col}">${i+1}</b>${esc(it.act||it.loc)}</a>`}).join("");
   mapStops=st.slice(0,15).map(it=>{const cs=catStyle(it.cat,it.act);return {q:placeQ(it),ctx:[it.loc,it.act,it.note].join(" "),col:cs?cs.col:PAL[list.indexOf(it)%PAL.length],name:it.act||it.loc}});
