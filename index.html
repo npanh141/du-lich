@@ -682,7 +682,7 @@ $("#exAdd").onclick=()=>{const amt=numOf($("#exAmt").value);if(!(amt>0)){toast("
   toast(syncMode()==="rw"?"Đã ghi, đang gửi lên Sheet":syncMode()==="ro"?"Đã ghi trên máy này (link chỉ đọc, không gửi lên Sheet)":"Đã ghi")};
 
 /* ================= CONVERTER / RATE ================= */
-function renderRate(){$("#rateTxt").textContent="1 ¥ = "+fmt(cnyRate())+" ₫"+(S.sheetRate?" · tỷ giá trong Sheet (Chi phí)":" · tạm tính, chưa có Tỷ giá CNY trong Sheet");
+function renderRate(){$("#rateTxt").textContent="1 ¥ = "+fmt(cnyRate())+" ₫";
   ["#cvCny","#cvVnd"].forEach(k=>{const i=$(k);if(i&&i.value)i.dispatchEvent(new Event("input"))})}
 $("#cvCny").oninput=e=>{const v=numOf(e.target.value);$("#cvVnd").value=v>0?fmtMoney(Math.round(v*cnyRate())):""};
 $("#cvVnd").oninput=e=>{const v=numOf(e.target.value);$("#cvCny").value=v>0?fmtMoney(Math.round(v/cnyRate()*100)/100):""};
