@@ -324,10 +324,13 @@ let voices=[];const loadVoices=()=>voices=speechSynthesis?.getVoices()||[];
 if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 function speak(text,lang){
   if(!window.speechSynthesis||!text)return;
-  speechSynthesis.cancel();
+  /* Android Chrome: gọi cancel() ngay trước speak() làm câu bị bỏ qua, nên chỉ huỷ khi đang đọc và đợi một chút */
+  const busy=speechSynthesis.speaking||speechSynthesis.pending;if(busy)speechSynthesis.cancel();
+  if(!voices.length)loadVoices();
   const u=new SpeechSynthesisUtterance(text);u.lang=lang;
   const v=voices.find(v=>v.lang.replace("_","-").toLowerCase().startsWith(lang.toLowerCase().slice(0,2))&&(lang!=="zh-CN"||/CN|Hans|cmn/i.test(v.lang)))||voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));
-  if(v)u.voice=v;u.rate=.92;speechSynthesis.speak(u);
+  if(v)u.voice=v;else if(voices.length&&lang.startsWith("zh"))toast("Máy chưa có giọng đọc tiếng Trung");
+  u.rate=.92;speechSynthesis.resume();setTimeout(()=>speechSynthesis.speak(u),busy?150:0);
 }
 function allPhrases(){const a=[];for(const c in PHRASES)for(const p of PHRASES[c])a.push({c,vi:p[0],zh:p[1],py:p[2]});for(const p of S.mine)a.push({c:"Của tôi",...p});return a}
 function showBig(t,p,v){$("#bigT").textContent=t;$("#bigP").textContent=p||"";$("#bigV").textContent=v||"";$("#big").classList.add("on")}
