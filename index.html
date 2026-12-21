@@ -460,7 +460,9 @@ function mapCard(list){const st=list.filter(i=>i.loc?.trim()||(i.act?.trim()&&!/
     return `${i?'<span class="ar">→</span>':""}<a href="${amap(qs[i])}" target="_blank" rel="noopener"><b style="background:${col}">${i+1}</b>${esc(it.act||it.loc)}</a>`}).join("");
   let frame="",btn="";
   if(vn){const e=encodeURIComponent;
-    const src=qs.length>1?"https://maps.google.com/maps?saddr="+e(qs[0])+"&daddr="+qs.slice(1).map(e).join("+to:")+"&output=embed":"https://maps.google.com/maps?q="+e(qs[0])+"&output=embed";
+    /* Bản đồ tĩnh, thu phóng được, mở sẵn vừa khung thành phố (lấy từ tên Sheet, VD "Đà Lạt") */
+    const city=String(S.sheetTitle||"").replace(/\b\d{4}\b/g,"").trim();
+    const src="https://maps.google.com/maps?q="+e(city&&city.length<=30?city+", Việt Nam":qs[0])+"&z=13&output=embed";
     frame=`<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${src}"></iframe>`;
     const dir=qs.length>1?"https://www.google.com/maps/dir/?api=1&travelmode=driving&origin="+e(qs[0])+"&destination="+e(qs[qs.length-1])+(qs.length>2?"&waypoints="+e(qs.slice(1,-1).join("|")):""):"https://www.google.com/maps/search/?api=1&query="+e(qs[0]);
     btn=`<a class="btn primary" style="margin-left:auto;font-size:13px;padding:6px 12px;text-decoration:none" href="${dir}" target="_blank" rel="noopener">Mở chỉ đường</a>`}
