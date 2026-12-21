@@ -102,7 +102,7 @@ label{font-size:13px;color:var(--mute);display:block;margin:6px 0 3px}
 .pin b{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #0006;color:#fff;font:700 13px/22px system-ui;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .stops a.nf{opacity:.5}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield;appearance:textfield}
-.amtw{position:relative;min-width:0}.amtw input{width:100%;padding-right:70px;box-sizing:border-box}
+.amtw{position:relative;min-width:0}#exAmt{background:#ffe680;border-color:#e0bd2f}#exAmt::placeholder{color:#7a6a1f}.amtw input{width:100%;padding-right:70px;box-sizing:border-box}
 .z3{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:4px 9px;font-size:14px;font-weight:700;background:var(--line);border:0;border-radius:8px;color:var(--ink);line-height:1.2}
 .stops{display:flex;flex-wrap:wrap;gap:4px 2px;align-items:center;padding:10px 14px 12px;font-size:13px}
 .stops a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 9px 3px 4px}
@@ -162,18 +162,13 @@ body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
 
 <!-- ============ CHI PHÍ ============ -->
 <section class="tab" id="t-tien">
-  <div class="card cn-only">
-    <b>Đổi tiền</b>
-    <div class="row" style="margin-top:8px">
-      <input id="cvCny" class="money" type="text" inputmode="decimal" autocomplete="off" placeholder="¥ CNY">
-      <span>⇄</span>
-      <input id="cvVnd" class="money" type="text" inputmode="decimal" autocomplete="off" placeholder="₫ VND">
-    </div>
-    <div class="row" style="margin-top:6px"><span class="mute grow" id="rateTxt"></span><button class="ghost" id="rateSync">⟳ lấy từ Sheet</button></div>
+  <div class="card tot">
+    <div class="tot-top"><small>Tổng chi</small><div class="sum" id="sumVnd">0 ₫</div><span class="cny cn-only" id="sumCny">≈ ¥0</span></div>
+    <div id="perHead"></div>
   </div>
   <div class="card">
     <div class="row">
-      <div class="amtw grow"><input id="exAmt" class="money" type="text" inputmode="decimal" autocomplete="off" placeholder="Tổng chi phí"><button type="button" class="z3">'000'</button></div>
+      <div class="amtw grow"><input id="exAmt" class="money" type="text" inputmode="decimal" autocomplete="off" placeholder="Chi phí"><button type="button" class="z3">'000'</button></div>
       <select id="exCur" class="cn-only" style="width:90px"><option>CNY</option><option>VND</option></select>
     </div>
     <label>Chi tiêu</label>
@@ -185,9 +180,14 @@ body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
     <input id="exNote" placeholder="Ghi chú" style="margin-top:10px">
     <button class="primary" id="exAdd" style="width:100%;margin-top:10px">Ghi chi phí</button>
   </div>
-  <div class="card tot">
-    <div class="tot-top"><small>Tổng chi</small><div class="sum" id="sumVnd">0 ₫</div><span class="cny cn-only" id="sumCny">≈ ¥0</span></div>
-    <div id="perHead"></div>
+  <div class="card cn-only">
+    <b>Đổi tiền</b>
+    <div class="row" style="margin-top:8px">
+      <input id="cvCny" class="money" type="text" inputmode="decimal" autocomplete="off" placeholder="¥ CNY">
+      <span>⇄</span>
+      <input id="cvVnd" class="money" type="text" inputmode="decimal" autocomplete="off" placeholder="₫ VND">
+    </div>
+    <div class="row" style="margin-top:6px"><span class="mute grow" id="rateTxt"></span><button class="ghost" id="rateSync">⟳ lấy từ Sheet</button></div>
   </div>
   <div class="card"><div id="byCat"></div></div>
   <div class="card">
