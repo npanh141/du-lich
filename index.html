@@ -488,6 +488,14 @@ function mapCard(list){const st=list.filter(i=>i.loc?.trim()||(i.act?.trim()&&!/
   return `<div class="card mapc"><div class="mh"><b>Bản đồ</b><span class="mute" id="mapMsg" style="margin-left:auto;font-size:12px"></span></div><div id="lmap"></div><div class="stops">${chips}</div><div class="mute" id="mapNf" style="font-size:12px;padding:0 14px 10px"></div></div>`}
 
 async function bindMap(){const box=$("#lmap");if(MAP){try{MAP.remove()}catch(_){}MAP=null}if(!box)return;const seq=++mapSeq,vn=isVN(),stops=mapStops;
+  /* Chế độ Việt Nam: Google Maps ghim tất cả điểm trong ngày (Google tự tìm địa điểm), bấm số thì zoom tới điểm đó */
+  if(vn){const e=encodeURIComponent,qs=stops.map(x=>x.q).filter(Boolean).slice(0,10);
+    const all=qs.length>1?"https://maps.google.com/maps?saddr="+e(qs[0])+"&daddr="+qs.slice(1).map(e).join("+to:")+"&hl=vi&output=embed":"https://maps.google.com/maps?q="+e(qs[0]||"")+"&z=14&hl=vi&output=embed";
+    box.innerHTML=`<iframe id="mapFrame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="display:block;width:100%;height:100%;border:0" src="${esc(all)}"></iframe>`;
+    $$(".stops [data-i]").forEach(a=>a.onclick=ev=>{ev.preventDefault();const st=stops[+a.dataset.i],f=$("#mapFrame");if(!st||!f)return;
+      const on=a.classList.contains("on");$$(".stops [data-i]").forEach(x=>x.classList.toggle("on",!on&&x===a));
+      f.src=on?all:"https://maps.google.com/maps?q="+e(st.q)+"&z=16&hl=vi&output=embed";box.scrollIntoView({block:"nearest",behavior:"smooth"})});
+    return}
   let L;try{L=await loadLF()}catch(_){box.innerHTML=`<div class="mute" style="padding:14px">Không tải được bản đồ.</div>`;return}
   if(seq!==mapSeq||!document.body.contains(box))return;
   const conv=p=>vn?p:gcj(p[0],p[1]);
