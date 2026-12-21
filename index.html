@@ -192,23 +192,10 @@ body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
     <div class="row" style="margin-top:6px"><span class="mute grow" id="rateTxt"></span><button class="ghost" id="rateSync">⟳ lấy từ Sheet</button></div>
   </div>
   <div class="card cn-only">
-    <b>Thẻ chỉ đường cho tài xế</b>
-    <p class="mute" style="margin:4px 0">Lưu địa chỉ khách sạn bằng tiếng Trung, bấm để phóng to cho tài xế xem.</p>
-    <div id="addrList"></div>
-    <button id="addAddr" style="width:100%;margin-top:6px">+ Thêm địa chỉ</button>
-  </div>
-  <div class="card cn-only">
     <b>Khẩn cấp ở Trung Quốc</b>
     <div class="phrase" data-big="110|报警 Cảnh sát"><span class="grow">🚓 Cảnh sát</span><b>110</b></div>
     <div class="phrase" data-big="120|急救 Cấp cứu"><span class="grow">🚑 Cấp cứu</span><b>120</b></div>
     <div class="phrase" data-big="119|火警 Cứu hoả"><span class="grow">🚒 Cứu hoả</span><b>119</b></div>
-    <b style="display:block;margin-top:12px">Bảo hộ công dân Việt Nam</b>
-    <div class="mute">Hàng Châu và Ô Trấn (Chiết Giang) cũng do Tổng lãnh sự quán ở Thượng Hải phụ trách.</div>
-    <div class="phrase"><span class="grow">🆘 Đường dây nóng bảo hộ công dân<br><span class="mute">Tổng lãnh sự quán VN tại Thượng Hải</span></span><a href="tel:+8613661537498"><b>+86 136 6153 7498</b></a></div>
-    <div class="phrase"><span class="grow">🏛 Văn phòng Tổng lãnh sự quán<br><span class="mute">Giờ hành chính</span></span><a href="tel:+862168555871"><b>+86 21 6855 5871</b></a></div>
-    <div class="phrase"><span class="grow">🇻🇳 Tổng đài bảo hộ công dân<br><span class="mute">Bộ Ngoại giao, 24/7</span></span><a href="tel:+84981848484"><b>+84 981 84 84 84</b></a></div>
-    <div class="phrase" data-big="越南驻上海总领事馆 · 上海市浦东新区浦东大道900号3楼（近源深路）|Tổng lãnh sự quán Việt Nam tại Thượng Hải"><span class="grow">📍 Tầng 3, Huachen Financial Mansion, 900 Pudong Avenue, Thượng Hải<br><span class="mute">Bấm để phóng to địa chỉ tiếng Trung cho tài xế</span></span></div>
-    <div class="mute" style="margin-top:6px">Gọi bằng SIM Việt Nam được nếu đã bật chuyển vùng quốc tế (có tính cước). eSIM chỉ có data thì không gọi số thường được, nhưng 110, 120, 119 vẫn gọi được từ mọi điện thoại.</div>
   </div>
   <div class="card" id="syncCard">
     <b>Đồng bộ (Google Sheet)</b>
@@ -220,7 +207,6 @@ body.vn .cn-only,body:not(.vn) .vn-only{display:none!important}
     <div class="mute hide" id="ddInfo"></div>
     <div class="row" style="margin-top:10px"><span class="grow">Điểm đến</span><select id="destSel" style="width:auto"><option value="cn">Trung Quốc</option><option value="vn">Việt Nam</option></select></div>
   </div>
-  <div class="card mute cn-only" id="caps"></div>
 </section>
 </main>
 
@@ -687,23 +673,9 @@ $("#cvVnd").oninput=e=>{const v=numOf(e.target.value);$("#cvCny").value=v>0?fmtM
 /* Tỷ giá chỉ lấy từ Sheet (cột Tỷ giá CNY, tab Chi phí), không tự cập nhật trên mạng */
 $("#rateSync").onclick=()=>S.syncUrl?sync(false):toast("Chưa có link đồng bộ Sheet");
 
-/* ================= ADDRESSES ================= */
-function renderAddr(){$("#addrList").innerHTML=S.addrs.map((a,i)=>`<div class="phrase" data-big="${esc(a.zh)}|${esc(a.name)}"><div class="grow"><b>${esc(a.name)}</b><div class="zh">${esc(a.zh)}</div></div><button class="ghost" data-ad="${i}">✎</button></div>`).join("")||'<div class="mute">Chưa có địa chỉ.</div>';
-  $$("[data-ad]").forEach(b=>b.onclick=e=>{e.stopPropagation();editAddr(+b.dataset.ad)})}
-function editAddr(i){const a=i==null?{}:S.addrs[i];
-  form(`<b>Địa chỉ</b><label>Tên (VD: Khách sạn Thượng Hải)</label><input name="name" value="${esc(a.name||"")}" required><label>Địa chỉ / SĐT bằng tiếng Trung (copy từ Booking/Trip.com)</label><textarea name="zh">${esc(a.zh||"")}</textarea>`,
-  v=>{if(v===null)S.addrs.splice(i,1);else if(i==null)S.addrs.push(v);else S.addrs[i]=v;save();renderAddr()},i!=null?'<button value="del" formnovalidate>🗑</button>':"")}
-$("#addAddr").onclick=()=>editAddr(null);
-
 /* ================= SETTINGS / BACKUP ================= */
 function renderSet(){$("#syncUrl").value=S.syncUrl;renderSyncInfo()}
 
-async function renderCaps(){
-  const c=[];c.push((window.speechSynthesis?"✓":"✗")+" Đọc to tiếng Trung");
-  c.push(("serviceWorker" in navigator&&isSecureContext?"✓":"✗")+" Chạy offline (cài lên màn hình chính)");
-  c.push("✓ "+allPhrases().length+" mẫu câu dùng được offline");
-  $("#caps").innerHTML="<b>Thiết bị này</b><br>"+c.join("<br>");
-}
 
 /* Lưu link đồng bộ (dùng chung cho màn hình đầu tiên và mục Tiện ích) */
 function applySync(link){
@@ -765,7 +737,7 @@ function askDest(){setTimeout(()=>{form(`<b>Chuyến đi này ở đâu?</b>
 $("#destSel").onchange=e=>{S.dest=e.target.value;save();applyDest();renderTrip()};
 function renderTitle(){$("#title").textContent=(S.syncUrl&&S.sheetTitle)||"Du lịch"}
 /* ================= INIT ================= */
-applyDest();renderTitle();updNet();renderCats();renderTrip();renderExWho();renderEx();renderRate();renderAddr();renderSet();renderCaps();
+applyDest();renderTitle();updNet();renderCats();renderTrip();renderExWho();renderEx();renderRate();renderSet();
 {const h=location.hash.match(/^#sync=(.+)$/);
   if(h){history.replaceState(null,"",location.pathname+location.search);setupDialog(decodeURIComponent(h[1]))}
   else if(!S.setupDone)setupDialog()}
