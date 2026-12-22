@@ -502,9 +502,9 @@ let LFp=null;function loadLF(){return LFp||(LFp=new Promise((ok,no)=>{const l=do
   const s=document.createElement("script");s.src="lf/leaflet.js";s.onload=()=>ok(window.L);s.onerror=()=>{LFp=null;no()};document.head.appendChild(s)}))}
 let MAP=null,mapSeq=0,mapStops=[];
 function mapCard(list){const st=list.filter(i=>i.loc?.trim());if(!st.length)return "";
-  const chips=st.slice(0,15).map((it,i)=>{const cs=catStyle(it.cat,it.act),col=cs?cs.col:PAL[list.indexOf(it)%PAL.length];
+  const chips=st.slice(0,15).map((it,i)=>{const col=PAL[list.indexOf(it)%PAL.length];
     return `<a href="#" data-i="${i}"><b style="background:${col}">${i+1}</b>${esc(it.act||it.loc)}</a>`}).join("");
-  mapStops=st.slice(0,15).map(it=>{const cs=catStyle(it.cat,it.act);return {q:placeQ(it),ctx:[it.loc,it.act,it.note].join(" "),col:cs?cs.col:PAL[list.indexOf(it)%PAL.length],name:it.act||it.loc}});
+  mapStops=st.slice(0,15).map(it=>({q:placeQ(it),ctx:[it.loc,it.act,it.note].join(" "),col:PAL[list.indexOf(it)%PAL.length],name:it.act||it.loc}));
   return `<div class="card mapc"><div class="mh"><b>Bản đồ</b><span class="mute" id="mapMsg" style="margin-left:auto;font-size:12px"></span></div><div id="lmap"></div><div class="stops">${chips}</div><div class="mute" id="mapNf" style="font-size:12px;padding:0 14px 10px"></div></div>`}
 
 async function bindMap(){const box=$("#lmap");if(MAP){try{MAP.remove()}catch(_){}MAP=null}if(!box)return;const seq=++mapSeq,vn=isVN(),stops=mapStops;
@@ -554,7 +554,7 @@ function renderTrip(){
     const span=timed.length?hm(timed[0].start)+" – "+(hm(timed[timed.length-1].end)||hm(timed[timed.length-1].start)):"";
     hd=`<div class="dayhd"><div class="d2">${DOW[dt.getDay()]}, ${String(d).padStart(2,"0")}/${String(m).padStart(2,"0")}</div>
 </div>`}
-  const ev=(it,i)=>{const cs=catStyle(it.cat,it.act),col=cs?cs.col:PAL[i%PAL.length],em=cs&&it.cat?cs.em:`<b style="font-size:12px">${i+1}</b>`,wait=S.pending.LichTrinh?.[it.id]?' <span class="badge">chờ gửi</span>':"";
+  const ev=(it,i)=>{const cs=catStyle(it.cat,it.act),col=PAL[i%PAL.length],em=cs&&it.cat?cs.em:`<b style="font-size:12px">${i+1}</b>`,wait=S.pending.LichTrinh?.[it.id]?' <span class="badge">chờ gửi</span>':"";
     const s0=mins(it.start),e0=mins(it.end),q=it.loc||it.act;
     return `<div class="ev" style="--c:${col};--cb:${col}1c"><div class="t">${hm(it.start)?`<b>${esc(hm(it.start))}</b>`:""}${hm(it.start)&&hm(it.end)?`<i></i><span>${esc(hm(it.end))}</span>`:""}</div>
      <div class="rail"><div class="dot">${em}</div></div>
