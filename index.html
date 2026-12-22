@@ -374,6 +374,13 @@ $("#phSearch").oninput=renderPhrases;
 
 /* ================= SYNC (Google Sheet qua Apps Script) ================= */
 const TBL={ChiPhi:"expenses",LichTrinh:"items"};
+/* Các cột dùng để nhận ra một dòng nhập tay trong Sheet (mã "s<số dòng>") */
+const PLAN_KEYS=["date","act","loc","start"];
+const sameRow=(a,b)=>PLAN_KEYS.every(k=>String(a[k]??"")===String(b[k]??""));
+/* Đồng bộ có thể thay cả danh sách trong lúc form sửa đang mở: tìm lại đúng hoạt động đó trong danh sách hiện tại */
+function currentItem(it){const byId=S.items.find(x=>x.id===it.id),sheetRow=/^s\d+$/.test(it.id);
+  const cur=byId&&(!sheetRow||sameRow(byId,it))?byId:sheetRow?S.items.find(x=>/^s\d+$/.test(x.id)&&sameRow(x,it)):null;
+  if(cur)return cur;S.items.push(it);return it}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const isDel=x=>x.deleted===true||x.deleted===1||x.deleted==="1"||String(x.deleted).toUpperCase()==="TRUE";
 const live=a=>a.filter(x=>!isDel(x));
@@ -383,7 +390,7 @@ function norm(t,r){const o={...r,updatedAt:+r.updatedAt||0,deleted:isDel(r)?1:0}
 function touch(t,row){row.updatedAt=Date.now();
   (S.pending[t]=S.pending[t]||{})[row.id]={...row};save();updNet();scheduleSync()}
 const pendingCount=()=>Object.values(S.pending).reduce((s,o)=>s+Object.keys(o).length,0);
-let syncT,syncing=false,syncErr="";
+let syncT,syncing=false,syncAgain=false,syncErr="";
 function scheduleSync(){clearTimeout(syncT);syncT=setTimeout(()=>sync(true),1200)}
 /* Link đồng bộ: Apps Script = đọc + ghi ("rw"), Google Sheet thường = chỉ đọc ("ro") */
 const isScript=u=>/^https:\/\/script\.google(usercontent)?\.com\//.test(u);
@@ -421,7 +428,7 @@ async function sync(silent=true){
   const mode=syncMode();
   if(!mode){if(!silent)toast("Chưa có link đồng bộ (mục Tiện ích)");return}
   if(!online()){if(!silent)toast("Đang offline, dùng bản đã lưu");return}
-  if(syncing)return;syncing=true;$("#net").textContent="⟳ Đang đồng bộ…";
+  if(syncing){syncAgain=true;return}syncing=true;$("#net").textContent="⟳ Đang đồng bộ…";
   try{
     const sent=mode==="rw"?JSON.parse(JSON.stringify(S.pending)):{},changes={};
     for(const t in sent)changes[t]=Object.values(sent[t]);
@@ -430,7 +437,9 @@ async function sync(silent=true){
       try{d=await r.json()}catch(e){throw new Error("link Apps Script không trả dữ liệu (kiểm tra quyền 'Bất kỳ ai')")}
       if(d.error)throw new Error(d.error==="token"?"script đang đặt mật khẩu: dán link dạng …/exec?token=mật-khẩu, hoặc để TOKEN trống trong script":d.error)}
     else d=await readSheet();
-    for(const t in TBL)if(Array.isArray(d[t])){const k=TBL[t],pend=S.pending[t]||{},srv=d[t].map(r=>norm(t,r)),ids=new Set(srv.map(x=>x.id));
+    for(const t in TBL)if(Array.isArray(d[t])){const k=TBL[t],pend=S.pending[t]||{},claims=t==="LichTrinh"?Object.values(pend).map(x=>x.claim).filter(Boolean):[],
+      /* dòng cũ trong Sheet đã được sửa trên máy này mà chưa gửi xong: không hiện lại bản cũ */
+      srv=d[t].map(r=>norm(t,r)).filter(r=>!claims.some(c=>r.id==="s"+c.row&&sameRow(r,c))),ids=new Set(srv.map(x=>x.id));
       S[k]=[...srv.map(r=>pend[r.id]&&pend[r.id].updatedAt>r.updatedAt?{...pend[r.id]}:r),...S[k].filter(e=>!ids.has(e.id)&&pend[e.id])]}
     if(+d.sheetRate>0)S.sheetRate=+d.sheetRate;renderRate();
     if(d.title){S.sheetTitle=String(d.title);renderTitle()}
@@ -439,7 +448,7 @@ async function sync(silent=true){
     S.lastSync=Date.now();syncErr="";save();renderTrip();renderExWho();renderEx();
     if(!silent)toast(mode==="rw"?"Đã đồng bộ":"Đã tải dữ liệu mới (link chỉ đọc)");
   }catch(e){syncErr=/fetch|abort|timeout|network/i.test(e.message)?"mạng yếu hoặc Google bị chặn":e.message;if(!silent)toast("Lỗi đồng bộ: "+syncErr)}
-  finally{syncing=false;updNet()}
+  finally{syncing=false;updNet();if(syncAgain){syncAgain=false;scheduleSync()}}
 }
 $("#net").onclick=()=>sync(false);
 setInterval(()=>{if(document.visibilityState==="visible")sync(true)},60000);
@@ -582,7 +591,7 @@ function editItem(it){
    <label>Vị trí${isVN()?"":" (tên/địa chỉ tiếng Trung để chỉ tài xế, tìm bản đồ)"}</label><input name="loc" value="${esc(cur.loc||"")}">
    ${cats.length?`<label>Danh mục</label><select name="cat"><option value=""></option>${cats.map(c=>`<option ${c===cur.cat?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}
    <label>Ghi chú</label><input name="note" value="${esc(cur.note||"")}">`,v=>{
-    if(it)claimRow(it,["date","act","loc","start"]);
+    if(it){it=currentItem(it);claimRow(it,PLAN_KEYS)}
     if(v===null){it.deleted=1;touch("LichTrinh",it)}else{
       const o=it||{id:uid(),deleted:0,src:"app"};if(!it)S.items.push(o);
       const [y,m,d]=v.date.split("-").map(Number);
